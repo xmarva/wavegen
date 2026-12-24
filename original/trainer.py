@@ -175,18 +175,18 @@ class WaveGeneratorTrainer:
         self.generator.eval()
         with torch.no_grad():
             intermediate_outputs = []
-            for i in range(5):  # 5 разных классов
+            for i in range(5):  # 5 different classes
                 label = torch.tensor([i], device=self.device)
                 outputs = self.generator.get_intermediate_outputs(self.fixed_noise[:1], label)
                 intermediate_outputs.append(outputs)
         
         fig, axes = plt.subplots(5, 5, figsize=(15, 15))
         
-        for i in range(5):  # Для каждого класса
+        for i in range(5):  # For each class
             for j, output in enumerate(intermediate_outputs[i]):
                 activation = output[0, :self.config.hidden_dim].detach().cpu().numpy()
                 
-                axes[i, j].plot(activation[:100])  # Построить первые 100 элементов
+                axes[i, j].plot(activation[:100])  # Plot the first 100 elements
                 if i == 0:
                     axes[i, j].set_title(f"Layer {j+1}")
                 if j == 0:
