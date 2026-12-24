@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wavegrid field maps</title>
+<meta name="claude:search" content="A scientific gridding tool: turns scattered measurements (weather stations, GPS, gravity, drifters or any CSV with coordinates) into a continuous field map with uncertainty, derivatives, held-out validation and advice on where to measure next. Looks like a nautical chart with animated flow. Also known as kriging, Gaussian process interpolation, objective mapping.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="in">
+    <h1>Wavegrid</h1>
+    <p>Turns scattered measurements into a map of the whole field, and shows how far to trust it.</p>
+  </div>
+</header>
+<nav class="in" id="sets" aria-label="Datasets"></nav>
+
+<main class="in">
+  <section id="own" hidden>
+    <h2>Your data</h2>
+    <p>CSV or a table copied from Excel. Everything is computed on your computer, nothing is uploaded.</p>
+    <textarea id="text" rows="7" spellcheck="false" aria-label="Table" placeholder="lon,lat,value&#10;30.31,59.94,12.4"></textarea>
+    <div class="row"><label class="btn" for="file"><span>Choose a file</span><input id="file" type="file" accept=".csv,.tsv,.txt"></label><span id="parsed" role="status"></span></div>
+    <div id="cols" class="fields" hidden></div>
+    <button id="build" class="main" type="button" disabled>Build the field</button>
+  </section>
+
+  <div id="work">
+    <section id="stage" aria-label="Field map">
+      <div class="bar">
+        <div id="layers" class="tabs" role="group" aria-label="Layer"></div>
+        <div class="checks">
+          <label><input type="checkbox" id="showPts" checked><span>Points</span></label>
+          <label id="flowBox"><input type="checkbox" id="showFlow" checked><span>Animate flow</span></label>
+          <label><input type="checkbox" id="showMask" checked><span>Fade the unknown</span></label>
+        </div>
+      </div>
+      <div id="map" tabindex="0" role="img"><canvas id="base"></canvas><canvas id="flow"></canvas><canvas id="over"></canvas><div id="tip" hidden></div><div id="busy" role="status"><span></span><i><b></b></i></div></div>
+      <div id="legend"><canvas id="ramp" height="14"></canvas><div id="ticks"></div><p id="caption"></p></div>
+    </section>
+
+    <aside>
+      <section>
+        <h2 id="headline"></h2>
+        <dl id="facts"></dl>
+      </section>
+      <section>
+        <h2>Check on held-out points</h2>
+        <div id="scheme" class="tabs" role="group"></div>
+        <div id="bars"></div>
+        <p id="cover"></p>
+      </section>
+      <section>
+        <h2>Where to measure next</h2>
+        <button id="suggest" type="button">Find 5 best places</button>
+        <div id="next"></div>
+      </section>
+    </aside>
+  </div>
+
+  <section id="waves">
+    <div class="split">
+      <div>
+        <h2>The field, wave by wave</h2>
+        <p id="waveText"></p>
+        <button id="play" type="button">Build from long to short</button>
+      </div>
+      <div>
+        <svg id="curve" height="170" role="img"></svg>
+        <input id="cut" type="range" min="0" max="1000" value="1000" aria-label="Shortest wave on the map">
+      </div>
+    </div>
+  </section>
+
+  <section class="split even">
+    <div>
+      <h2>Suspicious measurements</h2>
+      <div id="odd"></div>
+    </div>
+    <div>
+      <h2>Model settings</h2>
+      <div id="opts" class="fields"></div>
+    </div>
+  </section>
+
+  <section id="out">
+    <h2>Take the result with you</h2>
+    <div class="row">
+      <button id="saveGrid" type="button">Grid, CSV</button>
+      <button id="savePts" type="button">Held-out residuals, CSV</button>
+      <button id="savePng" type="button">Figure, PNG</button>
+      <span id="saved" role="status"></span>
+    </div>
+    <div class="row between"><div id="docs" class="tabs" role="group"></div><button id="copy" type="button">Copy</button></div>
+    <pre id="doc" tabindex="0"></pre>
+  </section>
+</main>
+
+<footer>
+  <div class="in split even">
+    <div>
+      <h2>How it works</h2>
+      <p>The field is a sum of sine waves. Long waves carry the overall shape, short ones the detail, and the data decide how strong each wave is. The solution is exact, not trained, so derivatives, divergence and curl come from formulas, and every point has a standard deviation.</p>
+      <p>In statistical terms this is a Gaussian process (kriging) in a Hilbert-space basis; vector fields use a Helmholtz decomposition.</p>
+      <p id="refs"></p>
+    </div>
+    <div>
+      <h2>When not to trust it</h2>
+      <ul>
+        <li>Sharp fronts, faults and coastlines. The model expects similar behaviour everywhere and blurs jumps.</li>
+        <li>Time. All points are treated as simultaneous, so choose a short window.</li>
+        <li>Very large areas. The map plane is accurate to about 1% within 1300 km of the centre.</li>
+        <li>Fewer than about 30 points. Correlation length and noise are then poorly known, and the intervals do not include that.</li>
+      </ul>
+      <p id="credits"></p>
+    </div>
+  </div>
+</footer>
+<script src="engine.js"></script>
+<script src="basemap.js"></script>
+<script src="data.js"></script>
+<script src="presets.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
