@@ -9,7 +9,7 @@
 | | |
 |:--:|:--:|
 | ![Curl of the wind](docs/curl.jpg) | ![Sea-level pressure with isobars](docs/pressure.jpg) |
-| **Curl of the wind.** Red turns counter-clockwise, blue clockwise. Values that cannot be told from zero stay pale. | **Sea-level pressure** from 351 airports, with isobars in hPa. |
+| **Curl of the wind.** Red turns counter-clockwise, blue clockwise. Values that cannot be told from zero fade out. | **Sea-level pressure** from 351 airports, with isobars in hPa. |
 | ![Gravity gradient of the Bushveld region](docs/gravity-gradient.jpg) | ![Uncertainty of GPS velocities around the Alps](docs/gps-uncertainty.jpg) |
 | **Gravity gradient, Bushveld, South Africa.** 3877 ground measurements. Bright is steep. | **Uncertainty of crustal motion** from 186 GPS stations around the Alps. Bright is well known, dark is unknown. |
 
